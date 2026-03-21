@@ -1,8 +1,6 @@
-import { useSSO, useUser } from "@clerk/clerk-expo";
-import { useConvexAuth, useMutation } from "convex/react";
+import { useSSO } from "@clerk/clerk-expo";
 import * as AuthSession from "expo-auth-session";
-import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback } from "react";
 import {
   Image,
   StatusBar,
@@ -12,48 +10,9 @@ import {
   View,
 } from "react-native";
 import { scale, verticalScale } from "react-native-size-matters";
-import { api } from "../../convex/_generated/api";
 
 const SignInScreen = () => {
   const { startSSOFlow } = useSSO();
-  const { user, isLoaded } = useUser();
-  const { isAuthenticated } = useConvexAuth();
-  const router = useRouter();
-  const createOrGetUser = useMutation(api.users.createOrGetUser);
-
-  const [pendingNavigation, setPendingNavigation] = useState(false);
-  const isSyncing = useRef(false);
-
-  useEffect(() => {
-    if (!isLoaded || !user || isSyncing.current) return;
-
-    const syncUser = async () => {
-      isSyncing.current = true;
-      try {
-        const clerkId = user.id;
-        const email = user.primaryEmailAddress?.emailAddress;
-
-        if (!clerkId || !email) {
-          console.error("Missing clerkId or email for user");
-          return;
-        }
-
-        // Attempt to create or get Convex user
-        const result = await createOrGetUser({ clerkId, email });
-        console.log("Convex user synced:", result);
-
-        // Navigate to setup profile if this is a new user
-        // You could check result.isNew or just always go to setup profile
-        router.replace("/(auth)/SetUpProfileScreen");
-      } catch (err) {
-        console.error("Failed to sync user with Convex:", err);
-      } finally {
-        isSyncing.current = false;
-      }
-    };
-
-    syncUser();
-  }, [isLoaded, user]);
 
   const handleSSO = useCallback(
     async (strategy: "oauth_google" | "oauth_facebook" | "oauth_apple") => {
@@ -65,15 +24,12 @@ const SignInScreen = () => {
           }),
         });
 
-        console.log("Redirect URL:", redirectUrl);
-
         const { createdSessionId, setActive } = await startSSOFlow({
           strategy,
           redirectUrl,
         });
 
         if (createdSessionId && setActive) {
-          setPendingNavigation(true);
           await setActive({ session: createdSessionId });
         }
       } catch (error) {
@@ -138,7 +94,6 @@ const SignInScreen = () => {
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
   abstract: {
