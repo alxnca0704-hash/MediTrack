@@ -29,7 +29,7 @@ function InitialLayout() {
   const router = useRouter();
   const segments = useSegments();
 
-  // Only runs when signed in; returns null while unauthenticated
+  // Only runs when signed in; returns undefined while unauthenticated
   const dbUser = useQuery(
     api.users.getUser,
     isSignedIn && user ? { clerkId: user.id } : "skip",
@@ -45,16 +45,18 @@ function InitialLayout() {
     createOrGetUser({ clerkId: user.id, email: primaryEmail });
   }, [isSignedIn, user]);
 
-  // Redirect logic runs whenever auth state or db record changes
+  // Redirect logic — re-runs whenever auth state or dbUser changes.
+  // This is the single source of truth for navigation, including after
+  // SetUpProfileScreen saves the profile (dbUser.profileComplete flips to true).
   useEffect(() => {
     if (!isAuthLoaded) return;
-    // dbUser is still loading (undefined) — wait
+    // dbUser still loading — wait before redirecting
     if (isSignedIn && dbUser === undefined) return;
 
     const inAuthGroup = segments[0] === "(auth)";
 
     if (!isSignedIn) {
-      // Not signed in → always send to auth
+      // Not signed in → send to auth
       if (!inAuthGroup) router.replace("/(auth)");
       return;
     }
@@ -73,8 +75,8 @@ function InitialLayout() {
     }
   }, [isAuthLoaded, isSignedIn, dbUser, segments]);
 
-  // Block rendering until Clerk is loaded and (if signed in) DB user is resolved
-  // This prevents the brief flash of the wrong screen
+  // Block rendering until Clerk is loaded and (if signed in) dbUser is resolved
+  // to prevent a brief flash of the wrong screen
   if (!isAuthLoaded || (isSignedIn && dbUser === undefined)) return null;
 
   return <Slot />;
