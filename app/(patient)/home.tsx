@@ -7,7 +7,7 @@ const Home = () => {
 
   return (
     <View style={styles.container}>
-      <Text>homasdfe</Text>
+      <Text>hoasasdfdfmasdfe</Text>
       <TouchableOpacity style={styles.logoutButton} onPress={() => signOut()}>
         <Text style={styles.logoutText}>Log Out</Text>
       </TouchableOpacity>
