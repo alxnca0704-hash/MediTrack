@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 const messages = () => {
   return (
     <View>
-      <Text>messages</Text>
+      <Text>messageasdadsfsadffds</Text>
     </View>
   );
 };

@@ -1,12 +1,12 @@
 import React from "react";
 import { Text, View } from "react-native";
 
-const settings = () => {
+const messages = () => {
   return (
     <View>
-      <Text>settings</Text>
+      <Text>messagesasasdfsafdf</Text>
     </View>
   );
 };
 
-export default settings;
+export default messages;

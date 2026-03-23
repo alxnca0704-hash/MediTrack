@@ -61,7 +61,7 @@ function InitialLayout() {
 
     // ✅ Only redirect if not already in the correct group
     if (dbUser.role === "caregiver") {
-      if (!inCaregiverGroup) router.replace("/(caregiver)/home");
+      if (!inCaregiverGroup) router.replace("/(caregiver)/(tabs)/home");
     } else {
       if (!inPatientGroup) router.replace("/(patient)/home");
     }

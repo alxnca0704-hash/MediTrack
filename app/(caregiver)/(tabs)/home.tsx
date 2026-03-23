@@ -34,7 +34,7 @@ const Home = () => {
             <Text style={styles.userRole}>Caregiver</Text>
           </View>
         </View>
-        <TouchableOpacity onPress={() => router.push("/(screens)/settings")}>
+        <TouchableOpacity onPress={() => router.push("/(caregiver)/settings")}>
           <BurgerSvg width={scale(37)} height={verticalScale(37)} />
         </TouchableOpacity>
       </View>
@@ -74,7 +74,7 @@ const Home = () => {
 
           {/* ✅ Character sits inside the card, bottom-right, fully visible */}
           <Image
-            source={require("../../Images/character.png")}
+            source={require("../../../Images/character.png")}
             style={styles.characterImage}
             resizeMode="contain"
           />
