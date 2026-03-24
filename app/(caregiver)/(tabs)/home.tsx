@@ -1,11 +1,9 @@
-import PatientCard from "@/components/PatientCard";
 import BurgerSvg from "@/components/Svg/burgerSvg";
 import { mockUsersStatic } from "@/Data/mockUser";
 import { useUser } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
 import React from "react";
 import {
-  FlatList,
   Image,
   ScrollView,
   StyleSheet,
@@ -18,6 +16,9 @@ import { scale, verticalScale } from "react-native-size-matters";
 const Home = () => {
   const { user } = useUser();
   const router = useRouter();
+
+  // show first 3 patients as preview
+  const previewPatients = mockUsersStatic.slice(0, 3);
 
   return (
     <ScrollView
@@ -39,27 +40,55 @@ const Home = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Patients label */}
-      <View style={styles.listLabel}>
-        <Text style={styles.patientLabel}>Patients</Text>
-        <Text style={styles.seeAllLabel}>See all</Text>
+      {/* Patients Card */}
+      <View style={styles.patientsCard}>
+        {/* Top row */}
+        <View style={styles.patientsCardHeader}>
+          <Text style={styles.patientsCardTitle}>Patients</Text>
+          <TouchableOpacity
+            onPress={() => router.push("/(caregiver)/patientsList")}
+          >
+            <Text style={styles.seeAllLabel}>See all</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Preview avatars + names */}
+        {previewPatients.map((patient) => (
+          <View key={patient.id} style={styles.patientRow}>
+            <Image
+              source={{ uri: patient.avatar }}
+              style={styles.patientAvatar}
+            />
+            <View style={{ marginLeft: scale(10) }}>
+              <Text style={styles.patientName}>{patient.name}</Text>
+              <Text style={styles.patientSub}>Patient</Text>
+            </View>
+          </View>
+        ))}
+
+        {/* Total count */}
+        <View style={styles.totalRow}>
+          <Text style={styles.totalText}>
+            +{mockUsersStatic.length - 3} more patients
+          </Text>
+          <TouchableOpacity
+            style={styles.viewAllBtn}
+            onPress={() => router.push("/(caregiver)/patientsList")}
+          >
+            <Text style={{ color: "#fff", fontSize: scale(12) }}>View All</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Decorative image */}
+        <Image
+          source={require("../../../Images/leaves.png")}
+          style={styles.decorImage}
+          resizeMode="contain"
+        />
       </View>
 
-      {/* Horizontal FlatList for patient cards */}
-      <FlatList
-        data={mockUsersStatic.slice(0, 4)}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <PatientCard name={item.name} avatar={item.avatar} />
-        )}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.patientList}
-      />
-
       {/* Discover Module Card */}
-      <View style={{ marginTop: verticalScale(40) }}>
-        {/* ✅ Outer View clips the card shape with overflow hidden */}
+      <View style={{ marginTop: verticalScale(20) }}>
         <View style={styles.moduleCard}>
           <View style={styles.moduleTextContainer}>
             <Text style={styles.moduleTitle}>Discover Module</Text>
@@ -72,7 +101,6 @@ const Home = () => {
             <Text style={{ color: "#fff" }}>See Modules</Text>
           </TouchableOpacity>
 
-          {/* ✅ Character sits inside the card, bottom-right, fully visible */}
           <Image
             source={require("../../../Images/character.png")}
             style={styles.characterImage}
@@ -90,7 +118,7 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingLeft: scale(20),
-    paddingBottom: verticalScale(20),
+    paddingBottom: verticalScale(40),
     marginTop: verticalScale(50),
   },
   header: {
@@ -99,7 +127,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: verticalScale(15),
     paddingRight: scale(20),
-    marginBottom: verticalScale(40),
+    marginBottom: verticalScale(30),
   },
   userContainer: {
     flexDirection: "row",
@@ -109,12 +137,12 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   userName: {
-    fontFamily: "Montsserat",
+    fontFamily: "Montserrat",
     fontWeight: "bold",
     fontSize: scale(17),
   },
   userRole: {
-    fontFamily: "Montsserat",
+    fontFamily: "Montserrat",
     color: "#4e4e4e",
   },
   avatar: {
@@ -122,34 +150,91 @@ const styles = StyleSheet.create({
     height: scale(50),
     borderRadius: scale(50) / 2,
   },
-  listLabel: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingRight: scale(20),
-    alignItems: "center",
+
+  // Patients Card
+  patientsCard: {
+    backgroundColor: "#3342ad",
+    marginRight: scale(20),
+    paddingTop: verticalScale(20),
+    paddingBottom: verticalScale(20),
+    paddingHorizontal: scale(20),
+    borderRadius: 30,
+    overflow: "hidden",
     marginBottom: verticalScale(10),
   },
-  patientLabel: {
-    fontWeight: "bold",
+  patientsCardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(14),
+  },
+  patientsCardTitle: {
+    color: "#fff",
+    fontWeight: "700",
     fontSize: scale(20),
   },
   seeAllLabel: {
     fontSize: scale(12),
-    color: "#077E1C",
+    color: "#fff",
+    opacity: 0.8,
   },
-  patientList: {
-    paddingRight: scale(20),
-    paddingBottom: verticalScale(5),
+  patientRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: verticalScale(10),
   },
+  patientAvatar: {
+    width: scale(38),
+    height: scale(38),
+    borderRadius: scale(38) / 2,
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+  patientName: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: scale(13),
+  },
+  patientSub: {
+    color: "#fff",
+    opacity: 0.7,
+    fontSize: scale(11),
+  },
+  totalRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: verticalScale(6),
+  },
+  totalText: {
+    color: "#fff",
+    opacity: 0.8,
+    fontSize: scale(12),
+  },
+  viewAllBtn: {
+    backgroundColor: "#000",
+    paddingVertical: verticalScale(6),
+    paddingHorizontal: scale(14),
+    borderRadius: 12,
+  },
+  decorImage: {
+    position: "absolute",
+    width: scale(120),
+    height: verticalScale(120),
+    right: scale(-10),
+    top: scale(-10),
+    opacity: 0.15,
+  },
+
+  // Module Card
   moduleCard: {
-    backgroundColor: "#077E1C",
+    backgroundColor: "#0fc57f",
     marginRight: scale(20),
-    // ✅ Enough paddingBottom so the character image is fully inside the card
     paddingTop: verticalScale(30),
     paddingBottom: verticalScale(20),
-    paddingHorizontal: scale(10),
+    paddingHorizontal: scale(20),
     borderRadius: 30,
-    overflow: "hidden", // ✅ Clips child elements to the card's rounded corners
+    overflow: "hidden",
   },
   moduleTitle: {
     color: "#fff",
@@ -166,7 +251,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   moduleBtn: {
-    backgroundColor: "#000",
+    backgroundColor: "#000000",
     width: scale(100),
     height: verticalScale(30),
     borderRadius: 15,
@@ -175,10 +260,10 @@ const styles = StyleSheet.create({
   },
   characterImage: {
     position: "absolute",
-    width: scale(300), // ✅ Slightly wider so the head isn't cut off
+    width: scale(300),
     height: verticalScale(290),
-    right: scale(-30),
-    bottom: scale(-130),
+    right: scale(-50),
+    bottom: scale(-150),
     transform: [{ rotate: "16deg" }],
   },
 });
