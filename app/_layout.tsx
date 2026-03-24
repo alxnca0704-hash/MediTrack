@@ -22,6 +22,9 @@ if (!clerkPubKey) {
   throw new Error("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not set!");
 }
 
+// ✅ module-level variable — survives Fast Refresh
+let hasNavigated = false;
+
 function InitialLayout() {
   const { isSignedIn, isLoaded: isAuthLoaded } = useAuth();
   const { user } = useUser();
@@ -44,6 +47,7 @@ function InitialLayout() {
   useEffect(() => {
     if (!isAuthLoaded) return;
     if (isSignedIn && dbUser === undefined) return;
+    if (hasNavigated) return; // ✅ module-level check
 
     const inAuthGroup = segments[0] === "(auth)";
     const inCaregiverGroup = segments[0] === "(caregiver)";
@@ -59,13 +63,23 @@ function InitialLayout() {
       return;
     }
 
-    // ✅ Only redirect if not already in the correct group
     if (dbUser.role === "caregiver") {
-      if (!inCaregiverGroup) router.replace("/(caregiver)/(tabs)/home");
+      if (!inCaregiverGroup) {
+        router.replace("/(caregiver)/(tabs)/home");
+      }
     } else {
-      if (!inPatientGroup) router.replace("/(patient)/home");
+      if (!inPatientGroup) {
+        router.replace("/(patient)/home");
+      }
     }
-  }, [isAuthLoaded, isSignedIn, dbUser, segments]);
+
+    hasNavigated = true; // ✅ module-level set
+  }, [isAuthLoaded, isSignedIn, dbUser]);
+
+  // ✅ reset on sign out so next login routes correctly
+  useEffect(() => {
+    if (!isSignedIn) hasNavigated = false;
+  }, [isSignedIn]);
 
   if (!isAuthLoaded || (isSignedIn && dbUser === undefined)) return null;
 
