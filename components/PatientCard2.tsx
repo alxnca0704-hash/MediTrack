@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     color: "#1a1a1a",
   },
   role: {
-    color: "#0fc57f",
+    color: "#919191",
     fontSize: scale(12),
     marginTop: verticalScale(2),
   },
